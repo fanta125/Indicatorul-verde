@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"
+        }
+      }
+    </script>
+    <title>Document</title>
+  </head>
+  <body>
+    <div id="my-map" style="width: 800px; height: 600px"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module">
+      import {
+        LeafletMap,
+        TileLayer,
+        Marker,
+        Circle,
+        Polygon,
+        Popup,
+      } from "leaflet";
+      const reset_button = document.getElementById("reset-button");
+      const report_button = document.getElementById("report-button");
+      const lat_input = document.getElementById("latitude");
+      const long_input = document.getElementById("longitude");
+      var temp_markers = new Array();
+      var markers = new Array();
+      function deleteMarkers()
+      {
+        for (var i = temp_markers.length - 1; i >= 0; i--) {
+          temp_markers[i].remove();
+          temp_markers.pop(i);
+        }
+      }
+      reset_button.onclick = deleteMarkers;
+      var mapOptions = {
+        center: [47.74, 26.67], //bt
+        zoom: 15,
+      };
+
+      var map = new LeafletMap("my-map", mapOptions);
+
+      var layer = new TileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      );
+
+      function onMapClick(e) {
+        deleteMarkers();
+        //console.log(e.latlng.lat, e.latlng.lng);
+        const latlng = [e.latlng.lat, e.latlng.lng];
+        const marker = new Marker(latlng).addTo(map);
+        const el = document.createElement("div");
+        temp_markers.push(marker);
+        lat_input.value=latlng[0];
+        long_input.value=latlng[1];
+      }
+
+      document.querySelector("form").addEventListener("submit", (event) => {
+        //console.log(event);
+        const titlu = document.getElementById("titlu").value;
+        const descriere = document.getElementById("descriere").value;
+        const current_marker_no = markers.length;
+        const marker = new Marker(temp_markers[0].latlng).addTo(map);
+        markers.push(marker);
+        JSON.stringify(marker);
+        deleteMarkers();
+        event.preventDefault();
+      });
+
+      map.on("click", onMapClick);
+
+      map.addLayer(layer);
+
+      document.getElementsByClassName("leaflet-control-attribution")[0].style="display:none;"; //remove watermark
+    </script>
+    
+    <button id="reset-button" style="display:none">Reset</button>
+
+    <form class="issue-form" id="issue-form" autocomplete="off">
+      <div>
+        <label for="titlu">Titlu</label>
+        <input type="text" name="titlu" id="titlu" required />
+      </div>
+      <div>
+        <label for="descriere">Descriere</label>
+        <textarea name="descriere" id="descriere" rows="2" placeholder="Descriere scurta"></textarea>
+      </div>
+      <div>
+        <div class="coords">
+          <input id="latitude" placeholder="0"/>
+          <input id="longitude" placeholder="0"/>
+        </div>
+      </div>
+      <div>
+        <input type="submit" value="Report" />
+      </div>
+    </form>
+  </body>
+</html>
