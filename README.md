@@ -1,0 +1,1 @@
+# Indicatorul-verde
